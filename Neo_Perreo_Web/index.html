@@ -414,7 +414,7 @@
 
     /* side tiers: a little more colour, still clearly behind the green Early Bird */
     .step.past { opacity: 0.9; color: #c47aa9; border-color: rgba(255,0,183,0.45); }
-    #step-std:not(.now) { color: #c99a86; border-color: rgba(255,78,16,0.42); }
+    #step-std:not(.now), #step-lb { color: #c99a86; border-color: rgba(255,78,16,0.42); }
 
     /* even spacing: one gap (--G) between all 5 groups
        1 title + date + line-up | 2 price tiers | 3 buy button + countdown | 4 insta/tiktok | 5 el hueso */
@@ -505,15 +505,14 @@
     <div class="cta">
       <div class="grp grp-offer">
         <div class="ladder" id="ladder">
-          <div class="step past"><span class="lbl">First drop</span><span class="pr">9.99 €</span><span class="tag">Sold out</span></div>
-          <div class="step now" id="step-eb"><span class="lbl">Early bird</span><span class="pr" id="eb-price"></span><span class="tag">On sale</span></div>
-          <div class="step" id="step-std"><span class="lbl">Standard</span><span class="pr" id="std-price"></span><span class="tag" id="std-tag"></span></div>
+          <div class="step past" id="step-eb"><span class="lbl">Early bird</span><span class="pr" id="eb-price"></span><span class="tag">Over</span></div>
+          <div class="step now" id="step-std"><span class="lbl">Standard</span><span class="pr" id="std-price"></span><span class="tag">On sale</span></div>
+          <div class="step" id="step-lb"><span class="lbl">Late bird</span><span class="pr" id="lb-price"></span><span class="tag">Next</span></div>
         </div>
         <div class="grp grp-buy">
         <a class="tile wide" href="https://eventfrog.de/de/p/partys/latin-salsa-bachata/neo-perreo-berlin-berlin-7522346475134688124.html" target="_blank" rel="noopener">
           <img src="Buy_Tickets_Box.png" alt="Buy Tickets">
         </a>
-        <div class="eb-note" id="eb-note"></div>
         </div>
       </div>
     </div>
@@ -556,10 +555,9 @@
   const NP = {
     date:     'FR 04.12.26',
     venue:    'PRIVAT CLUB',
-    ebPrice:  '12.99 €',                    // Early Bird on Eventfrog
-    regPrice: '14.99 €',                    // Standard on Eventfrog (price after early bird)
-    ebEnds:   '2026-12-02T23:59:00+01:00',  // countdown end = when early bird stops on Eventfrog
-    countdownDays: 4                        // live countdown only in the last 4 days; before that a plain "Early bird ends 02.12"
+    ebPrice:  '12.99 €',                    // Early Bird (over)
+    regPrice: '14.99 €',                    // Standard on Eventfrog (on sale now)
+    lbPrice:  '16.99 €'                     // Late Bird on Eventfrog (next)
   };
   </script>
   <script>
@@ -615,8 +613,7 @@
     // ticket button on the game-over screen (same link and price as the page)
     function ticket() {
       const a = document.querySelector('.grp-buy a');
-      const eb = Date.now() < new Date(NP.ebEnds).getTime();
-      return { url: a ? a.href : '', label: 'Get tickets \u00b7 ' + (eb ? NP.ebPrice : NP.regPrice) };
+      return { url: a ? a.href : '', label: 'Get tickets \u00b7 ' + NP.regPrice };
     }
 
     boneBtn.addEventListener('click', () => {
@@ -711,38 +708,8 @@
     document.getElementById('np-venue').textContent = NP.venue;
     document.getElementById('eb-price').textContent = NP.ebPrice;
     document.getElementById('std-price').textContent = NP.regPrice;
-    const end = new Date(NP.ebEnds);
-    const next = new Date(end.getTime() + 60000);
-    const dd = d => {   // DD.MM in Berlin time, whatever the phone is set to
-      try { return d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit' }).replace(/\.$/, ''); }
-      catch (e) { return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); }
-    };
-    document.getElementById('std-tag').textContent = 'From ' + dd(next);
-    const note = document.getElementById('eb-note');
-    const two = n => String(n).padStart(2, '0');
-    let lastNote = '';
-    function tick() {
-      let ms = end.getTime() - Date.now();
-      if (ms <= 0) {
-        // early bird over: standard becomes the active step
-        const eb = document.getElementById('step-eb'), st = document.getElementById('step-std');
-        eb.className = 'step past'; eb.querySelector('.tag').textContent = 'Over';
-        st.className = 'step now'; st.querySelector('.tag').textContent = 'On sale';
-        note.textContent = '';
-        return false;
-      }
-      const d = Math.floor(ms / 864e5); ms -= d * 864e5;
-      const h = Math.floor(ms / 36e5);  ms -= h * 36e5;
-      const m = Math.floor(ms / 6e4);   ms -= m * 6e4;
-      const s = Math.floor(ms / 1e3);
-      // far from the deadline: plain date line; last NP.countdownDays days: live countdown
-      const html = (end.getTime() - Date.now() > NP.countdownDays * 864e5)
-        ? 'Early bird ends <b>' + dd(end) + '</b>'
-        : 'Early bird ends in <b>' + (d ? d + 'd ' : '') + two(h) + ':' + two(m) + ':' + two(s) + '</b>';
-      if (html !== lastNote) { note.innerHTML = html; lastNote = html; }
-      return true;
-    }
-    if (tick()) { const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 1000); }
+    document.getElementById('lb-price').textContent = NP.lbPrice;
+    // v7: early bird over, no countdown
   })();
   </script>
   <script>
