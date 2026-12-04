@@ -382,7 +382,7 @@
     .djs .dot { color: var(--muted); margin: 0 0.4em; opacity: 0.6; }
 
     /* price ladder */
-    .ladder { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: calc(var(--w) * 0.018);
+    .ladder { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: calc(var(--w) * 0.018);
               width: calc(var(--w) * 0.80); align-items: center; }
     .step { display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: calc(var(--w) * 0.006); padding: calc(var(--w) * 0.018) 0;
@@ -414,7 +414,7 @@
 
     /* side tiers: a little more colour, still clearly behind the green Early Bird */
     .step.past { opacity: 0.9; color: #c47aa9; border-color: rgba(255,0,183,0.45); }
-    #step-std:not(.now):not(.past), #step-lb:not(.now) { color: #c99a86; border-color: rgba(255,78,16,0.42); }
+    #step-std:not(.now), #step-lb { color: #c99a86; border-color: rgba(255,78,16,0.42); }
 
     /* even spacing: one gap (--G) between all 5 groups
        1 title + date + line-up | 2 price tiers | 3 buy button + countdown | 4 insta/tiktok | 5 el hueso */
@@ -536,8 +536,8 @@
       <div class="grp grp-offer">
         <div class="ladder" id="ladder">
           <div class="step past" id="step-eb"><span class="lbl">Early bird</span><span class="pr" id="eb-price"></span><span class="tag">Over</span></div>
-          <div class="step past" id="step-std"><span class="lbl">Standard</span><span class="pr" id="std-price"></span><span class="tag">Sold out</span></div>
-          <div class="step now" id="step-lb"><span class="lbl">Late bird</span><span class="pr" id="lb-price"></span><span class="tag">On sale</span></div>
+          <div class="step now" id="step-std"><span class="lbl">Standard</span><span class="pr" id="std-price"></span><span class="tag">On sale</span></div>
+          <div class="step" id="step-lb"><span class="lbl">Late bird</span><span class="pr" id="lb-price"></span><span class="tag">Next</span></div>
         </div>
         <div class="grp grp-buy">
         <a class="tile wide" href="https://eventfrog.de/de/p/partys/latin-salsa-bachata/neo-perreo-berlin-berlin-7522346475134688124.html" target="_blank" rel="noopener">
@@ -649,7 +649,7 @@
     // ticket button on the game-over screen (same link and price as the page)
     function ticket() {
       const a = document.querySelector('.grp-buy a');
-      return { url: a ? a.href : '', label: 'Get tickets \u00b7 ' + NP.lbPrice };
+      return { url: a ? a.href : '', label: 'Get tickets \u00b7 ' + NP.regPrice };
     }
 
     boneBtn.addEventListener('click', () => {
